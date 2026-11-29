@@ -3481,6 +3481,9 @@ if (settingsSecurityStatus) {
       
 
   get("gate-login").addEventListener("click", async function () {
+    const button = get("gate-login");
+    if (button.disabled) return;
+
     const email = get("gate-email").value.trim();
     const password = get("gate-password").value;
 
@@ -3489,18 +3492,34 @@ if (settingsSecurityStatus) {
       return;
     }
 
-    showMessage("Logging in...");
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Logging in...";
 
-    const { error } = await client.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      showMessage("Logging in...");
 
-    if (error) {
-      showMessage(error.message);
-      return;
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      showMessage("Login successful!");
+      await refreshSession();
+    } catch (error) {
+      showMessage("Connection problem. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
-
+  });
+ 
+  
     showMessage("Login successful!");
     await refreshSession();
   });
