@@ -3246,6 +3246,18 @@ document.addEventListener("click", function (event) {
   document.body.appendChild(gate);
 
   const get = id => document.getElementById(id);
+   get("gate-password-toggle").addEventListener("click", function () {
+    const passwordInput = get("gate-password");
+    const toggleButton = get("gate-password-toggle");
+
+    if (passwordInput.type === "password") {
+      passwordInput.type = "text";
+      toggleButton.textContent = "Hide Password";
+    } else {
+      passwordInput.type = "password";
+      toggleButton.textContent = "Show Password";
+    }
+  });
 
   function showMessage(text) {
     get("gate-message").textContent = text;
