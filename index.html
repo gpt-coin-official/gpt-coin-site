@@ -3907,11 +3907,11 @@ if (settingsSecurityStatus) {
     byId("community-message-input").addEventListener("keydown", event => {
       if (event.key === "Enter") sendCommunityMessage();
     });
-
+let communityPostsRenderId = 0;
     async function loadCommunityPosts() {
       const panel = byId("community-posts-panel");
       const list = byId("community-post-list");
-
+const renderId = ++communityPostsRenderId;
       const { data, error } = await client
         .from("community_posts")
         .select("*")
@@ -4024,6 +4024,7 @@ if (settingsSecurityStatus) {
 
         card.append(author, body, likeButton, comments,
           commentInput, commentButton);
+       if (renderId !== communityPostsRenderId) return;
         list.appendChild(card);
       }
     }
