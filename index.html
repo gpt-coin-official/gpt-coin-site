@@ -3642,14 +3642,24 @@ if (settingsSecurityStatus) {
       return { user: data.user, username };
     }
 
-  
-function showCommunityTab(tab) {
-  byId("community-chat-panel").hidden = tab !== "chat";
-  byId("community-posts-panel").hidden = tab !== "posts";
-  byId("community-polls-panel").hidden = tab !== "polls";
+  function showCommunityTab(tab) {
+  const chat = byId("community-chat-panel");
+  const posts = byId("community-posts-panel");
+  const polls = byId("community-polls-panel");
+
+  chat.hidden = tab !== "chat";
+  posts.hidden = tab !== "posts";
+  polls.hidden = tab !== "polls";
+
+  chat.style.display = tab === "chat" ? "flex" : "none";
+  posts.style.display = tab === "posts" ? "block" : "none";
+  polls.style.display = tab === "polls" ? "block" : "none";
 
   byId("community-chat-tab").classList.toggle("active", tab === "chat");
   byId("community-posts-tab").classList.toggle("active", tab === "posts");
+  byId("community-polls-tab").classList.toggle("active", tab === "polls");
+   }
+
   byId("community-polls-tab").classList.toggle("active", tab === "polls");
 }
    
