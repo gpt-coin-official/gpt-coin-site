@@ -3425,7 +3425,11 @@ if (settingsSecurityStatus) {
 }   
   }
 
+ 
   get("gate-signup").addEventListener("click", async function () {
+    const button = get("gate-signup");
+    if (button.disabled) return;
+
     const username = get("gate-username").value.trim();
     const email = get("gate-email").value.trim();
     const password = get("gate-password").value;
@@ -3440,29 +3444,41 @@ if (settingsSecurityStatus) {
       return;
     }
 
-    showMessage("Creating your account...");
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Creating...";
 
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { username },
-        emailRedirectTo: window.location.href.split("#")[0]
+    try {
+      showMessage("Creating your account...");
+
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username },
+          emailRedirectTo: window.location.href.split("#")[0]
+        }
+      });
+
+      if (error) {
+        showMessage(error.message);
+        return;
       }
-    });
 
-    if (error) {
-      showMessage(error.message);
-      return;
-    }
-
-    if (data.session) {
-      showMessage("Account created successfully!");
-      await refreshSession();
-    } else {
-      showMessage("Account created! Please check your email and confirm your account, then login.");
+      if (data.session) {
+        showMessage("Account created successfully!");
+        await refreshSession();
+      } else {
+        showMessage("Account created! Please check your email and confirm your account, then login.");
+      }
+    } catch (error) {
+      showMessage("Connection problem. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
   });
+      
 
   get("gate-login").addEventListener("click", async function () {
     const email = get("gate-email").value.trim();
