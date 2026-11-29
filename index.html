@@ -2915,44 +2915,56 @@ image.style.borderRadius = "12px";
 image.style.display = "block";
 image.style.marginTop = "10px";
 
+
 const generatedImage = new Image();
 generatedImage.src = data.image;
 
-const logoImage = new Image();
-logoImage.crossOrigin = "anonymous";
-logoImage.src = data.logoUrl;
+// Generated image must load first.
+await new Promise((resolve, reject) => {
+  generatedImage.onload = resolve;
+  generatedImage.onerror = reject;
+});
 
-await Promise.all([
-  new Promise((resolve, reject) => {
-    generatedImage.onload = resolve;
-    generatedImage.onerror = reject;
-  }),
-  new Promise((resolve, reject) => {
-    logoImage.onload = resolve;
-    logoImage.onerror = reject;
-  })
-]);
+let finalImage = data.image;
 
-const canvas = document.createElement("canvas");
-canvas.width = generatedImage.naturalWidth;
-canvas.height = generatedImage.naturalHeight;
+// Logo is optional.
+if (data.logoUrl) {
+  try {
+    const logoImage = new Image();
+    logoImage.crossOrigin = "anonymous";
+    logoImage.src = data.logoUrl;
 
-const ctx = canvas.getContext("2d");
-ctx.drawImage(generatedImage, 0, 0);
+    await new Promise((resolve, reject) => {
+      logoImage.onload = resolve;
+      logoImage.onerror = reject;
+    });
 
-const logoSize = Math.round(canvas.width * 0.16);
-const margin = Math.round(canvas.width * 0.035);
+    const canvas = document.createElement("canvas");
+    canvas.width = generatedImage.naturalWidth;
+    canvas.height = generatedImage.naturalHeight;
 
-ctx.drawImage(
-  logoImage,
-  canvas.width - logoSize - margin,
-  canvas.height - logoSize - margin,
-  logoSize,
-  logoSize
-);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(generatedImage, 0, 0);
 
-const finalImage = canvas.toDataURL("image/png");
+    const logoSize = Math.round(canvas.width * 0.16);
+    const margin = Math.round(canvas.width * 0.035);
+
+    ctx.drawImage(
+      logoImage,
+      canvas.width - logoSize - margin,
+      canvas.height - logoSize - margin,
+      logoSize,
+      logoSize
+    );
+
+    finalImage = canvas.toDataURL("image/png");
+  } catch (logoError) {
+    console.warn("Logo branding skipped:", logoError);
+  }
+}
+
 image.src = finalImage;
+ 
 
 const download = document.createElement("a");
 download.href = finalImage;
