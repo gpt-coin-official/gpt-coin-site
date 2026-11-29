@@ -3573,7 +3573,11 @@ if (settingsSecurityStatus) {
         redirectTo: window.location.href.split("#")[0]
       });
 
-      showMessage(error ? error.message : "Password reset link sent. Check your email.");
+      if (error) {
+  showMessage(getAuthErrorMessage(error));
+} else {
+  showMessage("Password reset link sent. Check your email.");
+      }
     } catch (error) {
       showMessage("Connection problem. Please try again.");
     } finally {
