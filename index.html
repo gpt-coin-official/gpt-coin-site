@@ -3520,9 +3520,7 @@ if (settingsSecurityStatus) {
   });
  
   
-    showMessage("Login successful!");
-    await refreshSession();
-  });
+    
 
   get("gate-reset").addEventListener("click", async function () {
     const email = get("gate-email").value.trim();
