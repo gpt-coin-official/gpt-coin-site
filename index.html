@@ -2071,7 +2071,17 @@ body * {
   font-family: 'Poppins', sans-serif !important;
 }
  
+/* GPT COIN - DISABLE TEXT SELECTION */
+body, body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
 
+/* Keep form fields usable */
+input, textarea, select, [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
 
 </style>
  
