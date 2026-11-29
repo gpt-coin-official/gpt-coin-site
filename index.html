@@ -4155,7 +4155,7 @@ await loadCommunityPolls();
         communityStatus(panel, error.message);
         return;
       }
-
+if (renderId !== communityPollsRenderId) return;
       for (const poll of polls || []) {
         const card = document.createElement("div");
         card.style.cssText =
