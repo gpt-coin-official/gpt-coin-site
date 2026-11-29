@@ -3259,9 +3259,41 @@ document.addEventListener("click", function (event) {
     }
   });
 
+  
   function showMessage(text) {
     get("gate-message").textContent = text;
   }
+
+  function getAuthErrorMessage(error) {
+    const message = (error?.message || "").toLowerCase();
+
+    if (message.includes("already registered") || message.includes("already exists")) {
+      return "This email is already registered. Please login.";
+    }
+
+    if (message.includes("invalid login credentials")) {
+      return "Incorrect email or password. Please try again.";
+    }
+
+    if (message.includes("email not confirmed")) {
+      return "Please confirm your email before logging in.";
+    }
+
+    if (message.includes("too many requests")) {
+      return "Too many attempts. Please wait and try again.";
+    }
+
+    if (message.includes("password")) {
+      return "Password does not meet the requirements.";
+    }
+
+    if (message.includes("fetch") || message.includes("network")) {
+      return "Connection problem. Check your internet and try again.";
+    }
+
+    return "Something went wrong. Please try again.";
+  }
+ 
 
   function showGate() {
     gate.style.display = "flex";
