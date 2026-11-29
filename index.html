@@ -3579,7 +3579,7 @@ if (settingsSecurityStatus) {
   showMessage("Password reset link sent. Check your email.");
       }
     } catch (error) {
-      showMessage("Connection problem. Please try again.");
+      showMessage(getAuthErrorMessage(error));
     } finally {
       button.disabled = false;
       button.textContent = originalText;
