@@ -4029,29 +4029,40 @@ const renderId = ++communityPostsRenderId;
       }
     }
 
-    byId("community-post-submit").addEventListener("click", async () => {
+        const postSubmitButton = byId("community-post-submit");
+
+    postSubmitButton.addEventListener("click", async () => {
+      if (postSubmitButton.disabled) return;
+
       const input = byId("community-post-input");
       const body = input.value.trim();
       const panel = byId("community-posts-panel");
 
       if (!body) return;
 
-      const account = await communityUser();
-      if (!account) return;
+      postSubmitButton.disabled = true;
 
-      const { error } = await client.from("community_posts").insert({
-        user_id: account.user.id,
-        username: account.username,
-        body: body
-      });
+      try {
+        const account = await communityUser();
+        if (!account) return;
 
-      if (error) {
-        communityStatus(panel, error.message);
-        return;
+        const { error } = await client.from("community_posts").insert({
+          user_id: account.user.id,
+          username: account.username,
+          body: body
+        });
+
+        if (error) {
+          communityStatus(panel, error.message);
+          return;
+        }
+
+        input.value = "";
+        await loadCommunityPosts();
+
+      } finally {
+        postSubmitButton.disabled = false;
       }
-
-      input.value = "";
-      await loadCommunityPosts();
     });
 
     async function loadCommunityPolls() {
