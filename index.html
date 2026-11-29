@@ -1951,6 +1951,111 @@ body:has(#ai-chat:not(.screen-active)) > #logout-modal {
  
 
 
+/* GPT COIN COMMUNITY BRAND IDENTITY */
+
+#gpt-community .community-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+#gpt-community .community-logo {
+  width: 105px;
+  height: 105px;
+  flex: 0 0 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(224,190,255,.9);
+  background: radial-gradient(circle at 30% 25%, #a64cff, #4b0b91 65%, #210044);
+  box-shadow: 0 0 15px rgba(190,100,255,.8),
+              inset 0 0 18px rgba(255,255,255,.15);
+  color: #ffffff;
+  letter-spacing: 2px;
+}
+
+#gpt-community .community-logo span {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#gpt-community .community-logo strong {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+#gpt-community .community-heading {
+  min-width: 0;
+}
+
+#gpt-community .community-heading h2 {
+  margin: 0 0 10px;
+  font-size: clamp(25px, 5vw, 39px);
+  font-weight: 850;
+  letter-spacing: -.7px;
+}
+
+#gpt-community .community-heading p {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: .4px;
+}
+
+#gpt-community .community-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  margin-top: 17px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 30px;
+  background: rgba(255,255,255,.12);
+  font-size: 13px;
+}
+
+#gpt-community .community-tabs button {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#gpt-community .community-tabs button.active {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 520px) {
+  #gpt-community .community-brand {
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  #gpt-community .community-logo {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+  }
+
+  #gpt-community .community-logo span {
+    font-size: 12px;
+  }
+
+  #gpt-community .community-logo strong {
+    font-size: 15px;
+  }
+
+  #gpt-community .community-heading h2 {
+    font-size: 24px;
+  }
+
+  #gpt-community .community-heading p {
+    font-size: 12px;
+  }
+}
+ 
  
 
 </style>
