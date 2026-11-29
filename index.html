@@ -2559,30 +2559,57 @@ body:has(#ai-chat:not(.screen-active)) > #logout-modal {
 </footer>
 
 
+
 <section id="gpt-community" data-screen="gpt-community">
   <div class="community-container">
-    <h2>GPT COIN COMMUNITY</h2>
-    <p>Welcome to the GPT Coin Community!</p>
 
-    <div class="community-tabs">
-      <button type="button" id="community-chat-tab">Group Chat</button>
-      <button type="button" id="community-posts-tab">Posts</button>
-      <button type="button" id="community-polls-tab">Polls</button>
+    <!-- PREMIUM COMMUNITY HEADER -->
+    <div class="community-hero">
+      <div class="community-brand">
+        <div class="community-logo">
+          <span>GPT</span>
+          <strong>COIN</strong>
+        </div>
+
+        <div class="community-heading">
+          <h2>GPT Coin Community</h2>
+          <p>Connect • Share • Grow Together</p>
+          <div class="community-online">
+            🟢 Join the GPT Coin community
+          </div>
+        </div>
+      </div>
     </div>
 
+    <!-- COMMUNITY TABS -->
+    <div class="community-tabs">
+      <button type="button" id="community-chat-tab" class="active">
+        💬 Group Chat
+      </button>
+      <button type="button" id="community-posts-tab">
+        📄 Posts
+      </button>
+      <button type="button" id="community-polls-tab">
+        🏆 Polls
+      </button>
+    </div>
+
+    <!-- GROUP CHAT -->
     <div id="community-chat-panel">
+
       <div id="community-messages">
         <p>Welcome! Start chatting with the community.</p>
       </div>
 
       <div class="community-compose">
         <label for="community-image">🖼️</label>
-        <input type="file" id="community-image" accept="image/*" hidden>
+        <input type="file" id="community-image"
+          accept="image/*" hidden>
 
         <input
           type="text"
           id="community-message-input"
-          placeholder="Type a message..."
+          placeholder="Type your message..."
         >
 
         <label for="community-file">📎</label>
@@ -2592,22 +2619,32 @@ body:has(#ai-chat:not(.screen-active)) > #logout-modal {
       </div>
     </div>
 
+    <!-- COMMUNITY POSTS -->
     <div id="community-posts-panel" hidden>
-      <h3>Community Posts</h3>
+      <h3>📢 Create a Post</h3>
+      <p>Share updates, ideas or news with the community.</p>
+
       <textarea id="community-post-input"
         placeholder="Write a post..."></textarea>
+
       <button type="button" id="community-post-submit">
-        Create Post
+        Publish Post
       </button>
+
       <div id="community-post-list"></div>
     </div>
 
+    <!-- COMMUNITY POLLS -->
     <div id="community-polls-panel" hidden>
-      <h3>Polls & Voting</h3>
+      <h3>🏆 Community Polls</h3>
+      <p>Share your opinion and vote with the community.</p>
+
       <div id="community-poll-list"></div>
     </div>
+
   </div>
 </section>
+ 
  
  
 
