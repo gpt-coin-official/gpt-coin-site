@@ -3520,9 +3520,11 @@ if (settingsSecurityStatus) {
   });
  
   
-    
-
+  
   get("gate-reset").addEventListener("click", async function () {
+    const button = get("gate-reset");
+    if (button.disabled) return;
+
     const email = get("gate-email").value.trim();
 
     if (!email) {
@@ -3530,12 +3532,26 @@ if (settingsSecurityStatus) {
       return;
     }
 
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.href.split("#")[0]
-    });
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Sending...";
 
-    showMessage(error ? error.message : "Password reset link sent. Check your email.");
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split("#")[0]
+      });
+
+      showMessage(error ? error.message : "Password reset link sent. Check your email.");
+    } catch (error) {
+      showMessage("Connection problem. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
   });
+ 
+
+  
 
   // Logout confirmation handler
   document.addEventListener("click", async function (event) {
