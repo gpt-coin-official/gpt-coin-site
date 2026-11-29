@@ -3493,7 +3493,7 @@ if (settingsSecurityStatus) {
       });
 
       if (error) {
-        showMessage(error.message);
+        showMessage(getAuthErrorMessage(error));
         return;
       }
 
@@ -3504,7 +3504,7 @@ if (settingsSecurityStatus) {
         showMessage("Account created! Please check your email and confirm your account, then login.");
       }
     } catch (error) {
-      showMessage("Connection problem. Please try again.");
+      showMessage(getAuthErrorMessage(error));
     } finally {
       button.disabled = false;
       button.textContent = originalText;
