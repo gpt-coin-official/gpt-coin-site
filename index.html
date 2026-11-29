@@ -3642,7 +3642,21 @@ if (settingsSecurityStatus) {
       return { user: data.user, username };
     }
 
-  
+  function showCommunityTab(tab) {
+  const chat = byId("community-chat-panel");
+  const posts = byId("community-posts-panel");
+  const polls = byId("community-polls-panel");
+
+  chat.style.display = tab === "chat" ? "flex" : "none";
+  posts.style.display = tab === "posts" ? "block" : "none";
+  polls.style.display = tab === "polls" ? "block" : "none";
+
+  byId("community-chat-tab").classList.toggle("active", tab === "chat");
+  byId("community-posts-tab").classList.toggle("active", tab === "posts");
+  byId("community-polls-tab").classList.toggle("active", tab === "polls");
+}
+
+showCommunityTab("chat");
    
 
     byId("community-chat-tab").addEventListener("click", () => {
