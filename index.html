@@ -4064,12 +4064,13 @@ const renderId = ++communityPostsRenderId;
         postSubmitButton.disabled = false;
       }
     });
-
+let communityPollsRenderId = 0;
     async function loadCommunityPolls() {
       const panel = byId("community-polls-panel");
       const list = byId("community-poll-list");
 
       list.replaceChildren();
+     const renderId = ++communityPollsRenderId;
 
       const createBox = document.createElement("div");
       const question = document.createElement("input");
