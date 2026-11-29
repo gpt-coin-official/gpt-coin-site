@@ -4085,63 +4085,75 @@ let communityPollsRenderId = 0;
       const createButton = document.createElement("button");
       createButton.textContent = "Create Poll";
 
-      createButton.addEventListener("click", async () => {
-        const q = question.value.trim();
-        const options = [optionOne.value.trim(), optionTwo.value.trim()]
-          .filter(Boolean);
+      
+createButton.addEventListener("click", async () => {
+  if (createButton.disabled) return;
 
-        if (!q || options.length < 2) {
-          communityStatus(panel, "Enter a question and at least two options.");
-          return;
-        }
+  const q = question.value.trim();
+  const options = [optionOne.value.trim(), optionTwo.value.trim()]
+    .filter(Boolean);
 
-        const account = await communityUser();
-        if (!account) return;
+  if (!q || options.length < 2) {
+    communityStatus(panel, "Enter a question and at least two options.");
+    return;
+  }
 
-        const { data: poll, error } = await client
-          .from("community_polls")
-          .insert({
-            user_id: account.user.id,
-            username: account.username,
-            question: q
-          })
-          .select()
-          .single();
+  createButton.disabled = true;
+  createButton.textContent = "Creating...";
 
-        if (error) {
-          communityStatus(panel, error.message);
-          return;
-        }
+  try {
+    const account = await communityUser();
+    if (!account) return;
 
-        const { error: optionError } = await client
-          .from("community_poll_options")
-          .insert(options.map(option => ({
-            poll_id: poll.id,
-            option_text: option
-          })));
+    const { data: poll, error } = await client
+      .from("community_polls")
+      .insert({
+        user_id: account.user.id,
+        username: account.username,
+        question: q
+      })
+      .select()
+      .single();
 
-        if (optionError) {
-          communityStatus(panel, optionError.message);
-          return;
-        }
+    if (error) {
+      communityStatus(panel, error.message);
+      return;
+    }
 
-        const { error: chatError } = await client
-  .from("community_messages")
-  .insert({
-    user_id: account.user.id,
-    username: account.username,
-    body: "📊 New Poll: " + q + "\nOptions: " + options.join(" | ")
-  });
+    const { error: optionError } = await client
+      .from("community_poll_options")
+      .insert(options.map(option => ({
+        poll_id: poll.id,
+        option_text: option
+      })));
 
-if (chatError) {
-  communityStatus(panel, "Poll created, but chat announcement failed: " + chatError.message);
-} else {
-  await loadCommunityMessages();
-  showCommunityTab("chat");
-}
+    if (optionError) {
+      communityStatus(panel, optionError.message);
+      return;
+    }
 
-await loadCommunityPolls();
+    const { error: chatError } = await client
+      .from("community_messages")
+      .insert({
+        user_id: account.user.id,
+        username: account.username,
+        body: "📊 New Poll: " + q + "\nOptions: " + options.join(" | ")
       });
+
+    if (chatError) {
+      communityStatus(panel, "Poll created, but chat announcement failed: " + chatError.message);
+    } else {
+      await loadCommunityMessages();
+      showCommunityTab("chat");
+    }
+
+    await loadCommunityPolls();
+  } finally {
+    createButton.disabled = false;
+    createButton.textContent = "Create Poll";
+  }
+});
+     
 
       createBox.append(question, optionOne, optionTwo, createButton);
       list.appendChild(createBox);
