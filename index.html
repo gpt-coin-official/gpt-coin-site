@@ -3537,14 +3537,14 @@ if (settingsSecurityStatus) {
       });
 
       if (error) {
-        showMessage(error.message);
+        showMessage(getAuthErrorMessage(error));
         return;
       }
 
       showMessage("Login successful!");
       await refreshSession();
     } catch (error) {
-      showMessage("Connection problem. Please try again.");
+      showMessage(getAuthErrorMessage(error));
     } finally {
       button.disabled = false;
       button.textContent = originalText;
