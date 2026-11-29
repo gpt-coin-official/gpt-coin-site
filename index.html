@@ -3987,7 +3987,22 @@ function showCommunityTab(tab) {
           return;
         }
 
-        await loadCommunityPolls();
+        const { error: chatError } = await client
+  .from("community_messages")
+  .insert({
+    user_id: account.user.id,
+    username: account.username,
+    body: "📊 New Poll: " + q + "\nOptions: " + options.join(" | ")
+  });
+
+if (chatError) {
+  communityStatus(panel, "Poll created, but chat announcement failed: " + chatError.message);
+} else {
+  await loadCommunityMessages();
+  showCommunityTab("chat");
+}
+
+await loadCommunityPolls();
       });
 
       createBox.append(question, optionOne, optionTwo, createButton);
