@@ -2264,28 +2264,197 @@ input, textarea, select, [contenteditable="true"] {
         Open Pump.fun
       </button>
      
-  <div class="gpt-live-chart">
-    <h3>📈 GPT Coin — Live Chart</h3>
-    <p>Live market data powered by DexScreener</p>
+  
+<style>
+.gpt-live-chart {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid #29233e;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #171326, #0b0b12);
+  color: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+.gpt-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.gpt-chart-head h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.gpt-live-badge {
+  color: #9df5c5;
+  background: #123326;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.gpt-chart-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.gpt-stat {
+  background: #201b30;
+  border: 1px solid #302943;
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+.gpt-stat small {
+  display: block;
+  color: #aaa2bd;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.gpt-stat strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.gpt-chart-frame {
+  overflow: hidden;
+  border-radius: 13px;
+  background: #111;
+}
+.gpt-chart-frame iframe {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+}
+.gpt-chart-note {
+  color: #aaa2bd;
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+@media (max-width: 420px) {
+  .gpt-chart-frame iframe { height: 340px; }
+}
+</style>
 
+<div class="gpt-live-chart">
+  <div class="gpt-chart-head">
+    <h3>📈 GPT Coin Market</h3>
+    <span class="gpt-live-badge">● LIVE DATA</span>
+  </div>
+
+  <div class="gpt-chart-stats">
+    <div class="gpt-stat">
+      <small>GPT PRICE</small>
+      <strong id="gpt-live-price">Loading...</strong>
+    </div>
+    <div class="gpt-stat">
+      <small>24H CHANGE</small>
+      <strong id="gpt-live-change">--</strong>
+    </div>
+    <div class="gpt-stat">
+      <small>MARKET CAP</small>
+      <strong id="gpt-live-cap">--</strong>
+    </div>
+    <div class="gpt-stat">
+      <small>LIQUIDITY</small>
+      <strong id="gpt-live-liquidity">--</strong>
+    </div>
+    <div class="gpt-stat">
+      <small>24H VOLUME</small>
+      <strong id="gpt-live-volume">--</strong>
+    </div>
+    <div class="gpt-stat">
+      <small>NETWORK</small>
+      <strong>Solana</strong>
+    </div>
+  </div>
+
+  <div class="gpt-chart-frame">
     <iframe
-      src="https://dexscreener.com/solana/8sWB7oeMbJKWmrZMEAvS6my4pKDbWMYEcTqgdJsLpump?embed=1&theme=dark&chartStyle=1&interval=15"
-      title="GPT Coin Live Chart"
-      width="100%"
-      height="450"
-      style="border:0; border-radius:12px;"
+      id="gpt-live-iframe"
+      title="GPT Coin Live Candlestick Chart"
       loading="lazy"
       allowfullscreen>
     </iframe>
-
-    <p>
-      <a href="https://pump.fun/coin/8sWB7oeMbJKWmrZMEAvS6my4pKDbWMYEcTqgdJsLpump"
-         target="_blank"
-         rel="noopener noreferrer">
-        Buy / View GPT Coin on Pump.fun
-      </a>
-    </p>
   </div>
+
+  <p class="gpt-chart-note" id="gpt-chart-status">
+    Connecting to live market data...
+  </p>
+</div>
+
+<script>
+(async function loadGPTMarket() {
+  const mint = "8sWB7oeMbJKWmrZMEAvS6my4pKDbWMYEcTqgdJsLpump";
+  const api = "https://api.dexscreener.com/token-pairs/v1/solana/" + mint;
+
+  const money = value => {
+    if (value == null || !Number.isFinite(Number(value))) return "--";
+    return "$" + Number(value).toLocaleString("en-US", {
+      maximumFractionDigits: 6
+    });
+  };
+
+  async function updateMarket() {
+    const status = document.getElementById("gpt-chart-status");
+
+    try {
+      const response = await fetch(api);
+      if (!response.ok) throw new Error("Market data unavailable");
+
+      const pairs = await response.json();
+      const pair = pairs
+        .filter(p => p.baseToken?.address === mint)
+        .sort((a, b) =>
+          (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0)
+        )[0];
+
+      if (!pair) {
+        status.textContent =
+          "GPT Coin market pair is not available on DexScreener yet.";
+        return;
+      }
+
+      document.getElementById("gpt-live-price").textContent =
+        money(pair.priceUsd);
+
+      const change = pair.priceChange?.h24;
+      const changeEl = document.getElementById("gpt-live-change");
+      changeEl.textContent =
+        change == null ? "--" : Number(change).toFixed(2) + "%";
+      changeEl.style.color =
+        change > 0 ? "#45df9a" : change < 0 ? "#ff7272" : "#ffffff";
+
+      document.getElementById("gpt-live-cap").textContent =
+        money(pair.marketCap ?? pair.fdv);
+
+      document.getElementById("gpt-live-liquidity").textContent =
+        money(pair.liquidity?.usd);
+
+      document.getElementById("gpt-live-volume").textContent =
+        money(pair.volume?.h24);
+
+      document.getElementById("gpt-live-iframe").src =
+        "https://dexscreener.com/solana/" +
+        pair.pairAddress +
+        "?embed=1&theme=dark&chartStyle=1&interval=15";
+
+      status.textContent =
+        "Live market data powered by DexScreener · " +
+        (pair.dexId || "Solana DEX");
+    } catch (error) {
+      status.textContent =
+        "Unable to load live market data. Please try again later.";
+    }
+  }
+
+  await updateMarket();
+  setInterval(updateMarket, 60000);
+})();
+</script>
+     
      
     </div>
   </div>
